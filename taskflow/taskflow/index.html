@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="TaskFlow: a simple task management web application.">
+  <title>TaskFlow – Task Management</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <a class="brand" href="#/dashboard" aria-label="TaskFlow home">Task<span>Flow</span></a>
+    <button id="menuBtn" class="icon-btn menu-btn" aria-expanded="false" aria-controls="mainNav" aria-label="Toggle menu">Menu</button>
+    <nav id="mainNav" aria-label="Main navigation">
+      <ul>
+        <li><a href="#/dashboard" data-nav="dashboard">Dashboard</a></li>
+        <li><a href="#/tasks" data-nav="tasks">My Tasks</a></li>
+        <li><a href="#/add" data-nav="add">Add Task</a></li>
+        <li><a href="#/calendar" data-nav="calendar">Calendar</a></li>
+        <li><a href="#/about" data-nav="about">About</a></li>
+      </ul>
+    </nav>
+    <button id="themeBtn" class="icon-btn" aria-pressed="false">Dark mode</button>
+  </header>
+
+  <main id="main" tabindex="-1">
+
+    <!-- View 1: Dashboard -->
+    <section id="view-dashboard" class="view" aria-labelledby="h-dashboard">
+      <h1 id="h-dashboard" tabindex="-1">Dashboard</h1>
+      <div class="hero">
+        <div>
+          <p class="big" id="pctDone">0%</p>
+          <p class="muted">of your tasks are done</p>
+        </div>
+        <div class="bar" role="progressbar" aria-label="Completion progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="barFill"></span></div>
+      </div>
+      <div class="stats" id="stats"></div>
+      <h2>Due soon</h2>
+      <ul class="task-list" id="upcomingList"></ul>
+      <p><a class="btn" href="#/add">Add a task</a></p>
+    </section>
+
+    <!-- View 2: Task list -->
+    <section id="view-tasks" class="view" aria-labelledby="h-tasks" hidden>
+      <h1 id="h-tasks" tabindex="-1">My tasks</h1>
+      <form class="toolbar" id="filterForm" role="search" aria-label="Filter tasks">
+        <div class="field"><label for="fSearch">Search</label><input id="fSearch" type="search" placeholder="Title or notes"></div>
+        <div class="field"><label for="fStatus">Status</label>
+          <select id="fStatus"><option value="all">All</option><option value="active">Active</option><option value="done">Completed</option><option value="overdue">Overdue</option></select></div>
+        <div class="field"><label for="fPriority">Priority</label>
+          <select id="fPriority"><option value="all">All</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></div>
+        <div class="field"><label for="fSort">Sort by</label>
+          <select id="fSort"><option value="due">Due date</option><option value="priority">Priority</option><option value="title">Title (A–Z)</option><option value="newest">Newest</option></select></div>
+      </form>
+      <p class="muted" id="resultCount" aria-live="polite"></p>
+      <ul class="task-list" id="taskList"></ul>
+      <p><button class="btn ghost" id="clearDone" type="button">Clear completed tasks</button></p>
+    </section>
+
+    <!-- View 3: Add / edit form -->
+    <section id="view-add" class="view" aria-labelledby="h-add" hidden>
+      <h1 id="h-add" tabindex="-1">Add task</h1>
+      <form id="taskForm" novalidate>
+        <input type="hidden" id="taskId">
+        <div class="field">
+          <label for="title">Title <span aria-hidden="true">*</span></label>
+          <input id="title" name="title" type="text" maxlength="80" autocomplete="off" aria-describedby="err-title" required>
+          <p class="error" id="err-title" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="notes">Notes</label>
+          <textarea id="notes" name="notes" rows="3" maxlength="300" aria-describedby="err-notes"></textarea>
+          <p class="hint"><span id="notesCount">0</span>/300 characters</p>
+          <p class="error" id="err-notes" role="alert"></p>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="category">Category</label>
+            <select id="category" name="category">
+              <option>School</option><option>Personal</option><option>Work</option><option>Errands</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="due">Due date <span aria-hidden="true">*</span></label>
+            <input id="due" name="due" type="date" aria-describedby="err-due" required>
+            <p class="error" id="err-due" role="alert"></p>
+          </div>
+        </div>
+        <fieldset>
+          <legend>Priority</legend>
+          <label class="radio"><input type="radio" name="priority" value="low"> Low</label>
+          <label class="radio"><input type="radio" name="priority" value="medium" checked> Medium</label>
+          <label class="radio"><input type="radio" name="priority" value="high"> High</label>
+        </fieldset>
+        <div class="actions-row">
+          <button class="btn" type="submit" id="saveBtn">Save task</button>
+          <button class="btn ghost" type="button" id="cancelBtn">Cancel</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- View 4: Calendar -->
+    <section id="view-calendar" class="view" aria-labelledby="h-calendar" hidden>
+      <h1 id="h-calendar" tabindex="-1">Calendar</h1>
+      <div class="cal-head">
+        <button class="btn ghost" id="prevMonth" type="button" aria-label="Previous month">Prev</button>
+        <h2 id="monthLabel" aria-live="polite"></h2>
+        <button class="btn ghost" id="nextMonth" type="button" aria-label="Next month">Next</button>
+      </div>
+      <div class="calendar" id="calendar" role="grid" aria-labelledby="monthLabel"></div>
+      <h2 id="dayLabel">Select a day</h2>
+      <ul class="task-list" id="dayList"></ul>
+    </section>
+
+    <!-- View 5: About -->
+    <section id="view-about" class="view" aria-labelledby="h-about" hidden>
+      <h1 id="h-about" tabindex="-1">About TaskFlow</h1>
+      <p>TaskFlow helps students and small teams keep track of what needs to be done, by when, and how urgent it is. It replaces scattered notes and chat reminders with one organized list.</p>
+      <h2>What you can do</h2>
+      <ul class="plain">
+        <li>Add, edit, complete, and delete tasks.</li>
+        <li>Search, filter, and sort your list.</li>
+        <li>See progress and overdue work on the dashboard.</li>
+        <li>View deadlines on a monthly calendar.</li>
+        <li>Switch between light and dark mode.</li>
+      </ul>
+      <h2>Built with</h2>
+      <p>HTML5, CSS3 (Flexbox, Grid, media queries), and JavaScript ES6+. Data is saved in your browser using localStorage.</p>
+      <p><button class="btn ghost" id="resetBtn" type="button">Reset to sample data</button></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>TaskFlow – Frontend Development Midterm Project</p>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
